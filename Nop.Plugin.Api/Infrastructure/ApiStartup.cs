@@ -265,11 +265,22 @@ namespace Nop.Plugin.Api.Infrastructure
             });
             services.AddSwaggerGen(options =>
             {
-                // api description >>
-                options.SwaggerDoc("v1", new OpenApiInfo { Title = "Nop API", Version = "v1" });
-                options.DocInclusionPredicate((_, description) =>
+                options.SwaggerDoc(LegacySwaggerDocumentName, new OpenApiInfo { Title = "Nop API", Version = "v1" });
+                options.SwaggerDoc(BackendSwaggerDocumentName, new OpenApiInfo
+                {
+                    Title = "nopCommerce Web API for backend",
+                    Version = "v1",
+                    Description = "Back-office operations for store management and trusted integrations. Existing authentication and nopCommerce permissions still apply."
+                });
+                options.SwaggerDoc(StorefrontSwaggerDocumentName, new OpenApiInfo
+                {
+                    Title = "nopCommerce Web API for public store",
+                    Version = "v1",
+                    Description = "Storefront operations for a shopper's own store context. Audience labels do not change the existing authentication or permission requirements."
+                });
+                options.DocInclusionPredicate((documentName, description) =>
                     description.ActionDescriptor is ControllerActionDescriptor controller &&
-                    controller.ControllerTypeInfo.Namespace == typeof(Controllers.TokenController).Namespace);
+                    IsIncludedInDocument(documentName, controller));
                 // auth definition >>
                 options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
@@ -289,6 +300,29 @@ namespace Nop.Plugin.Api.Infrastructure
             services.AddSwaggerGenNewtonsoftSupport();
 
 
+        }
+
+        internal const string LegacySwaggerDocumentName = "v1";
+        internal const string BackendSwaggerDocumentName = "api-backend";
+        internal const string StorefrontSwaggerDocumentName = "api-frontend";
+
+        internal static bool IsIncludedInDocument(string documentName, ControllerActionDescriptor controller)
+        {
+            if (controller.ControllerTypeInfo.Namespace != typeof(Controllers.TokenController).Namespace)
+                return false;
+
+            if (documentName == LegacySwaggerDocumentName)
+                return true;
+
+            var audience = controller.MethodInfo.GetCustomAttribute<ApiAudienceAttribute>()?.Audience
+                ?? throw new InvalidOperationException($"Missing documentation audience for {controller.ControllerTypeInfo.Name}.{controller.MethodInfo.Name}.");
+
+            return documentName switch
+            {
+                BackendSwaggerDocumentName => audience is ApiAudience.BackOffice or ApiAudience.Both,
+                StorefrontSwaggerDocumentName => audience is ApiAudience.Storefront or ApiAudience.Both,
+                _ => false
+            };
         }
 
         public void Configure(IApplicationBuilder app)
@@ -342,7 +376,8 @@ namespace Nop.Plugin.Api.Infrastructure
                       a.UseSwaggerUI(c =>
                 {
                     c.RoutePrefix = "api/swagger";
-                    c.SwaggerEndpoint("/api/swagger/v1/swagger.json", "Nop.Plugin.Api v5.00");
+                    c.SwaggerEndpoint($"/api/swagger/{BackendSwaggerDocumentName}/swagger.json", "nopCommerce Web API for backend v1");
+                    c.SwaggerEndpoint($"/api/swagger/{StorefrontSwaggerDocumentName}/swagger.json", "nopCommerce Web API for public store v1");
                     c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
                 });
                   }

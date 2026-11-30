@@ -41,7 +41,7 @@ Follow the [Docker quickstart](DOCKER.md) to build the plugin and store together
 
 5. Install the nopCommerce database if needed. Confirm **Api plugin** is installed under **Configuration → Local plugins** and assign the **Api Users** role to the API account. The account's nopCommerce permissions govern access to individual endpoints. Use an administrator with the **Api Users** role to run the integration suite.
 
-The plugin build places its files in `src/Presentation/Nop.Web/Plugins/Nop.Plugin.Api` in the nopCommerce checkout. Swagger UI is served at `/api/swagger` and the OpenAPI document is served at `/api/swagger/v1/swagger.json`. Request an access token with `POST /token` and pass it as `Authorization: Bearer <token>` when calling protected endpoints.
+The plugin build places its files in `src/Presentation/Nop.Web/Plugins/Nop.Plugin.Api` in the nopCommerce checkout. Swagger UI is served at `/api/swagger` with separate backend and public-store definitions at `/api/swagger/api-backend/swagger.json` and `/api/swagger/api-frontend/swagger.json`. The full legacy OpenAPI document remains at `/api/swagger/v1/swagger.json`. Request an access token with `POST /token` and pass it as `Authorization: Bearer <token>` when calling protected endpoints.
 
 ## Navigation menus in 5.00
 
