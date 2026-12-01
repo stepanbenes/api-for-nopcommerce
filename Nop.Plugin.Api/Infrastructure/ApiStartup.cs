@@ -374,12 +374,13 @@ namespace Nop.Plugin.Api.Infrastructure
 
                       a.UseSwagger(options => options.RouteTemplate = "api/swagger/{documentName}/swagger.json");
                       a.UseSwaggerUI(c =>
-                {
-                    c.RoutePrefix = "api/swagger";
-                    c.SwaggerEndpoint($"/api/swagger/{BackendSwaggerDocumentName}/swagger.json", "nopCommerce Web API for backend v1");
-                    c.SwaggerEndpoint($"/api/swagger/{StorefrontSwaggerDocumentName}/swagger.json", "nopCommerce Web API for public store v1");
-                    c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
-                });
+                      {
+                          c.RoutePrefix = "api/swagger";
+                          c.SwaggerEndpoint($"/api/swagger/{LegacySwaggerDocumentName}/swagger.json", "Full API v1");
+                          c.SwaggerEndpoint($"/api/swagger/{StorefrontSwaggerDocumentName}/swagger.json", "Storefront v1");
+                          c.SwaggerEndpoint($"/api/swagger/{BackendSwaggerDocumentName}/swagger.json", "Back office v1");
+                          c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+                      });
                   }
               }
             );

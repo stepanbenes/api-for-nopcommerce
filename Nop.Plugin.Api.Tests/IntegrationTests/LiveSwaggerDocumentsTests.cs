@@ -32,6 +32,15 @@ public partial class LiveApiTests
         TestAssert.That(ContainsPath(storefront, "/api/countries"), Is.True);
         TestAssert.That(ContainsPath(legacy, "/api/products"), Is.True);
         TestAssert.That(ContainsPath(legacy, "/api/checkout_attributes"), Is.True);
+
+        using var uiResponse = await _client.GetAsync("/api/swagger/index.html");
+        TestAssert.That(uiResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        var ui = await uiResponse.Content.ReadAsStringAsync();
+        TestAssert.That(ui, Does.Contain("Full API v1"));
+        TestAssert.That(ui, Does.Contain("Storefront v1"));
+        TestAssert.That(ui, Does.Contain("Back office v1"));
+        TestAssert.That(ui.IndexOf("/api/swagger/v1/swagger.json", StringComparison.Ordinal),
+            Is.LessThan(ui.IndexOf("/api/swagger/api-frontend/swagger.json", StringComparison.Ordinal)));
     }
 
     private static bool ContainsPath(JsonDocument document, string path) =>
