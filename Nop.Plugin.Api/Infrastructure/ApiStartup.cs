@@ -26,6 +26,7 @@ using Nop.Plugin.Api.DTO.Errors;
 using Nop.Plugin.Api.Helpers;
 using Nop.Plugin.Api.ModelBinders;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 
@@ -228,10 +229,10 @@ namespace Nop.Plugin.Api.Infrastructure
             {
                 options.AllowSynchronousIO = true;
             });
-            services.Configure<IISServerOptions>(options =>
+            if (OperatingSystem.IsWindows())
             {
-                options.AllowSynchronousIO = true;
-            });
+                ConfigureIisServer(services);
+            }
             services.Configure<MvcNewtonsoftJsonOptions>(options =>
             {
                 options.SerializerSettings.Converters.Add(new StringEnumConverter());
@@ -351,6 +352,17 @@ namespace Nop.Plugin.Api.Infrastructure
         }
 
         public int Order => 1;
+
+        // Source-built .NET (e.g. Ubuntu's apt packages) ships a stub IIS assembly without IISServerOptions,
+        // so the type must only be referenced from a method that never runs (or JITs) off Windows.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ConfigureIisServer(IServiceCollection services)
+        {
+            services.Configure<IISServerOptions>(options =>
+            {
+                options.AllowSynchronousIO = true;
+            });
+        }
 
         private static void AddAuthorizationPipeline(IServiceCollection services)
         {
