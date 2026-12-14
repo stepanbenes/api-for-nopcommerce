@@ -228,10 +228,12 @@ namespace Nop.Plugin.Api.Infrastructure
             {
                 options.AllowSynchronousIO = true;
             });
+            #if WINDOWS //disable IISServerOptions so linux is supported
             services.Configure<IISServerOptions>(options =>
             {
                 options.AllowSynchronousIO = true;
             });
+            #endif
             services.Configure<MvcNewtonsoftJsonOptions>(options =>
             {
                 options.SerializerSettings.Converters.Add(new StringEnumConverter());
